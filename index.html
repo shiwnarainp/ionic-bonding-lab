@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Ionic Bonding Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Ionic Bonding Lab: module rail on top; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Ions: cation outline amber, anion outline violet, always with a + or − symbol. */
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
+  --accent:#5eead4; --accent-ink:#04201c; --glow:rgba(94,234,212,.22);
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --cat:#ffb547; --cat-soft:rgba(255,181,71,.16); --an:#c4a3ff; --an-soft:rgba(196,163,255,.16);
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#1d2a55; --stage-hi:#1a2446; --bulb:#ffe066;
+  --particle-edge:#0b1020; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+    --accent:#0d7a6c; --accent-ink:#ffffff; --glow:rgba(13,122,108,.16);
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+    --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+  --accent:#0d7a6c; --accent-ink:#ffffff; --glow:rgba(13,122,108,.16);
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+  --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+.fields .fld{align-content:end}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(38px,1fr));gap:5px;max-width:540px}
+.ptable .gh{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+.elb{border:1px solid var(--line);border-top-width:5px;background:var(--panel2);border-radius:8px;padding:3px 2px;display:grid;justify-items:center;cursor:pointer;min-height:50px;line-height:1.1}
+.elb .z{font-family:var(--mono);font-size:.62rem;color:var(--muted)} .elb .s{font-family:var(--display);font-weight:900;font-size:1.05rem}
+.elb.metal{border-top-color:var(--cat)} .elb.nonmetal{border-top-color:var(--an)} .elb.noble{border-top-color:var(--muted)} .elb.metalloid{border-top-color:var(--ok)}
+.elb[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.elb.seen .z::after{content:" •";color:var(--accent)}
+.gap{visibility:hidden}
+.keyrow{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.keyrow i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:2px}
+svg.atom{width:100%;max-width:330px;height:auto;display:block;margin:auto}
+svg.lewis{width:150px;height:auto;display:block}
+svg.big{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.big .mv{cursor:grab}
+svg.big .mv:focus{outline:none} svg.big .mv:focus circle,svg.big .tgt:focus .ring{stroke:var(--accent);stroke-width:4}
+svg.big .tgt{cursor:pointer} svg.big .tgt:focus{outline:none}
+.sel circle{stroke:var(--accent)!important;stroke-width:4!important}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ion{display:inline-grid;place-items:center;min-width:58px;height:58px;padding:0 6px;border-radius:30px;font-family:var(--mono);font-weight:700;font-size:1.02rem;border:3px solid;background:var(--panel2);color:var(--ink);cursor:grab;line-height:1}
+.ion small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.ion.cat{border-color:var(--cat);background:var(--cat-soft)} .ion.an{border-color:var(--an);background:var(--an-soft)}
+.ion[aria-pressed="true"]{box-shadow:0 0 0 4px var(--glow)}
+.ion.sm{min-width:44px;height:44px;font-size:.86rem;cursor:default}
+.zone{border:2px dashed var(--line);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:center}
+.zone.over{border-color:var(--accent);background:var(--glow)}
+.zone .ph{color:var(--muted);font-size:.9rem}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.counter{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.counter .cb{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1.1rem;cursor:pointer}
+.counter .cb:disabled{opacity:.4;cursor:not-allowed}
+.counter b{font-family:var(--mono);font-size:1.4rem;min-width:1.4em;text-align:center}
+.netbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.net{font-family:var(--display);font-size:2.3rem;font-weight:900;line-height:1}
+.net.zero{color:var(--ok)} .net.off{color:var(--no)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:.84rem}
+.steps4 span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+.steps4 span.ok{border-color:var(--ok);color:var(--ok)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:.84rem}
+.tchips button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tchips button.ok{color:var(--ok);border-color:var(--ok)}
+.condgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.condgrid{grid-template-columns:minmax(0,1fr)}}
+.cond{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.cond.ok{border-color:var(--ok)} .cond.no{border-color:var(--no)}
+.cond svg{width:100%;height:auto;display:block}
+@keyframes drift{0%{transform:translate(0,0)}33%{transform:translate(7px,-5px)}66%{transform:translate(-6px,4px)}100%{transform:translate(4px,6px)}}
+.mob{animation:drift 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.shiftg{transition:transform .9s ease}
+.glosspanel{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.glossterms{display:flex;flex-wrap:wrap;gap:6px}
+.glossterms button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.86rem}
+.glossterms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.glossdef{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border-radius:10px;padding:10px 14px}
+.m2t th,.m2t td{padding:4px 5px;font-size:.88rem}
+.m2t td input{max-width:58px;padding:5px 6px}
+.m2t select{padding:5px 4px}
+.formula{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Ionic Bonding Lab</h1>
+    <p class="sub">Transfer electrons, form ions, and build compounds.</p></div>
+  <div class="tools">
+    <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
+    <button class="btn ghost sm" id="readBtn">Read aloud</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Essential question:</b> How does the transfer of electrons between atoms lead to the formation of ionic compounds?</p>
+    <p><b>Today I will</b> investigate how atoms gain or lose electrons to form ions and how oppositely charged ions combine to form ionic compounds. <b>So I can</b> explain ionic bond formation and determine the chemical formulas of ionic compounds using ion charges.</p>
+    <div><b>I am successful when I can:</b><ol><li>Identify valence electrons in atoms.</li><li>Explain why metals commonly lose electrons.</li><li>Explain why nonmetals commonly gain electrons.</li><li>Distinguish between cations and anions.</li><li>Determine the charge of common monatomic ions.</li><li>Model electron transfer between atoms.</li><li>Explain that ionic bonds are the electrostatic attraction between oppositely charged ions.</li><li>Determine the ratio of ions needed for a neutral ionic compound.</li><li>Write chemical formulas for binary ionic compounds.</li><li>Explain basic properties of ionic compounds using their structure and bonding.</li></ol></div>
+    <p class="small muted">NYSSLS HS-PS1-1, HS-PS1-2 · Practices: developing and using models, using mathematics, constructing explanations.</p></div></details>
+  <div class="glosspanel" id="gloss" hidden></div>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const SUPD={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},SUBD='₀₁₂₃₄₅₆₇₈₉';
+const sup=q=>q===0?'':(Math.abs(q)===1?'':SUPD[Math.abs(q)])+(q>0?'⁺':'⁻');
+const toSub=s=>String(s).replace(/\d/g,d=>SUBD[d]);
+const fromSub=s=>String(s).replace(/[₀-₉]/g,c=>String(SUBD.indexOf(c))).replace(/\s+/g,'');
+const chg=q=>(q>0?'+':'−')+Math.abs(q);
+
+/* ---------- state ---------- */
+const KEY='ionic-bonding-lab-v1';
+const DEF=()=>({v:1,view:'m1',mode:45,level:2,still:false,
+ m1:{sel:'Na',seen:{},q:{}},
+ m2:{el:'Na',e:{},rows:{},built:{},proton:false},
+ m3:{pair:'NaCl',done:{},q:{},fq:{},note:''},
+ m4:{ti:0,c:null,a:null,nc:0,na:0,f:'',done:{},inf:{}},
+ mx:{ti:0,c:null,a:null,nc:0,na:0,f:'',done:{},inf:{}},
+ m5:{yaw:35,pitch:-20,zoom:1,pred:{},rev:{},force:false,q:null},
+ m6:{a:{},sub:false,res:null,first:null,hint:{}},
+ name:''});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short=()=>S.mode===30;
+
+/* ---------- element data (Z 1–20) ---------- */
+const E=[[1,'H','Hydrogen',1,1,'nonmetal',null],[2,'He','Helium',4,18,'noble',0],[3,'Li','Lithium',7,1,'metal',1],[4,'Be','Beryllium',9,2,'metal',2],[5,'B','Boron',11,13,'metalloid',null],[6,'C','Carbon',12,14,'nonmetal',null],[7,'N','Nitrogen',14,15,'nonmetal',-3],[8,'O','Oxygen',16,16,'nonmetal',-2],[9,'F','Fluorine',19,17,'nonmetal',-1],[10,'Ne','Neon',20,18,'noble',0],
+ [11,'Na','Sodium',23,1,'metal',1],[12,'Mg','Magnesium',24,2,'metal',2],[13,'Al','Aluminum',27,13,'metal',3],[14,'Si','Silicon',28,14,'metalloid',null],[15,'P','Phosphorus',31,15,'nonmetal',-3],[16,'S','Sulfur',32,16,'nonmetal',-2],[17,'Cl','Chlorine',35,17,'nonmetal',-1],[18,'Ar','Argon',40,18,'noble',0],[19,'K','Potassium',39,1,'metal',1],[20,'Ca','Calcium',40,2,'metal',2]]
+ .map(([Z,sym,name,A,g,cat,ion])=>({Z,sym,name,A,g,cat,ion}));
+const EL=Object.fromEntries(E.map(e=>[e.sym,e]));
+function shells(n){const out=[];let r=n;for(const cap of [2,8,8,2]){if(r<=0)break;const k=Math.min(cap,r);out.push(k);r-=k}return out}
+const cfg=n=>shells(n).join('-')||'0';
+const val=Z=>{const s=shells(Z);return s[s.length-1]};
+function behavior(e){const v=val(e.Z);if(e.cat==='noble')return 'already has a stable, full outer shell; rarely forms ions';
+ if(e.ion==null)return 'usually shares electrons instead of forming simple ions';
+ return e.ion>0?`usually loses ${v} electron${v>1?'s':''} → ${e.sym}${sup(e.ion)}`:`usually gains ${8-v} electron${8-v>1?'s':''} → ${e.sym}${sup(e.ion)}`}
+
+/* ---------- glossary ---------- */
+const tile=(t,cls)=>`<span class="ion sm ${cls}">${t}</span>`;
+const GL=[['valence electron','An electron in the outermost energy level (shell) of an atom.','Na: 2-8-<b>1</b> → 1 valence electron'],
+ ['ion','An atom (or group of atoms) with a net electric charge because it gained or lost electrons.',tile('Na⁺','cat')+tile('Cl⁻','an')],
+ ['cation','A positive ion. It forms when an atom loses one or more electrons.',tile('Na⁺','cat')+' 11 protons, 10 electrons'],
+ ['anion','A negative ion. It forms when an atom gains one or more electrons.',tile('Cl⁻','an')+' 17 protons, 18 electrons'],
+ ['ionic bond','The electrostatic attraction between oppositely charged ions.',tile('Na⁺','cat')+' ⟶ ⟵ '+tile('Cl⁻','an')],
+ ['electron transfer','In the simplified model, electrons move from a metal atom to a nonmetal atom, forming ions.','<span class="eq">Na → Na⁺ + e⁻ &nbsp; Cl + e⁻ → Cl⁻</span>'],
+ ['electrostatic attraction','The pull between opposite electric charges. Like charges repel.','<span class="eq">(+) ⟶ ⟵ (−) &nbsp; (+) ⟵ ⟶ (+)</span>'],
+ ['chemical formula','Element symbols and subscripts showing which ions are in a compound and in what ratio.','<span class="formula">MgCl₂</span> = 1 Mg²⁺ : 2 Cl⁻'],
+ ['formula unit','The lowest whole-number ratio of ions in an ionic compound. It is not a molecule.','<span class="formula">NaCl</span> = 1 Na⁺ : 1 Cl⁻ in a huge lattice'],
+ ['crystal lattice','A repeating 3-D arrangement of ions, each surrounded by ions of opposite charge.','<span class="eq">+ − + −<br>− + − +<br>+ − + −</span>'],
+ ['electrical conductivity','The ability to carry an electric current. Ionic compounds conduct only when their ions can move.','solid ✗ · molten ✓ · dissolved in water ✓'],
+ ['charge neutrality','The total positive charge equals the total negative charge, so the compound has no overall charge.','<span class="eq">2(+3) + 3(−2) = 0 → Al₂O₃</span>']];
+const GDEF=Object.fromEntries(GL.map(g=>[g[0],g[1]]));
+const T=(w,l)=>`<button class="term" data-term="${w}">${l||w}</button>`;
+let glossSel=0;
+function renderGloss(){const g=GL[glossSel];$('#gloss').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Glossary</h3><button class="btn ghost sm" id="glossClose">Close</button></div><div class="glossterms">${GL.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===glossSel}">${x[0]}</button>`).join('')}</div><div class="glossdef" aria-live="polite"><div style="flex:1 1 260px"><b style="text-transform:capitalize">${g[0]}</b><p>${g[1]}</p></div><div>${g[2]}</div></div>`;
+ $$('[data-g]').forEach(b=>b.onclick=()=>{glossSel=+b.dataset.g;renderGloss()});$('#glossClose').onclick=()=>toggleGloss(false)}
+function toggleGloss(on){$('#gloss').hidden=!on;$('#glossBtn').setAttribute('aria-expanded',String(on));if(on)renderGloss()}
+
+/* ---------- shared UI helpers ---------- */
+function hint(id,text){if(S.level===4)return '';if(S.level===1)return `<p class="hint"><b>Hint:</b> ${text}</p>`;
+ return `<div><button class="btn ghost sm" data-hint="${id}" aria-expanded="false">Show hint</button><p class="hint" id="h-${id}" hidden><b>Hint:</b> ${text}</p></div>`}
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+function mcHTML(key,q,st,opts={}){const a=st[key];const ok=a!=null&&q.o[a][1];
+ return `<fieldset class="mc" data-mc="${key}"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="mc-${key}" value="${i}" ${a===i?'checked':''}><span>${q.o[i][0]}</span></label>`).join('')}
+ <p class="fb ${a==null?'':ok?'ok':'no'}" aria-live="polite">${a==null?'':(ok?'Correct. ':'Not quite. ')+(q.o[a][2]||'')}</p></fieldset>`}
+function wireMC(root,st,qs,after){$$('[data-mc]',root).forEach(fs=>{const key=fs.dataset.mc;$$('input',fs).forEach(r=>r.onchange=()=>{st[key]=+r.value;save();after?after():null})})}
+
+/* ---------- Bohr + Lewis drawings ---------- */
+function bohr(Z,ne,opts={}){const e=Object.values(EL).find(x=>x.Z===Z),N=e.A-Z,q=Z-ne,sh=shells(ne),R=[44,66,88,110];let s=`<svg class="atom" viewBox="0 0 260 260" role="img" aria-label="${e.name} ${q?'ion':'atom'}: ${Z} protons, ${N} neutrons, ${ne} electrons in shells ${cfg(ne)}">`;
+ const used=Math.max(sh.length,shells(Z).length);
+ for(let i=0;i<used;i++)s+=`<circle cx="130" cy="130" r="${R[i]}" fill="none" stroke="var(--line)" stroke-width="1.5" ${i>=sh.length?'stroke-dasharray="4 4"':''}/>`;
+ if(q)s+=`<circle cx="130" cy="130" r="${R[Math.max(0,sh.length-1)]+10}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ s+=`<circle cx="130" cy="130" r="28" fill="var(--panel2)" stroke="var(--muted)"/><text x="130" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)">${Z} p⁺</text><text x="130" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--neu)">${N} n⁰</text>`;
+ sh.forEach((c,i)=>{for(let k=0;k<c;k++){const a=(-90+k*360/c+i*14)*Math.PI/180;s+=`<circle cx="${f1(130+R[i]*Math.cos(a))}" cy="${f1(130+R[i]*Math.sin(a))}" r="5.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`}});
+ s+=`<text x="252" y="26" text-anchor="end" font-size="22" font-weight="700" fill="${q>0?'var(--cat)':q<0?'var(--an)':'var(--ink)'}">${e.sym}${sup(q)}</text>`;
+ return s+'</svg>'}
+function lewis(sym,dots,q){let s=`<svg class="lewis" viewBox="0 0 150 90" role="img" aria-label="Lewis diagram of ${sym}${q?sup(q):''} with ${q>0?0:dots} dots">`;
+ const cx=75,cy=47,D=[[0,-24],[24,0],[0,24],[-24,0]];
+ if(q>0){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><text x="${cx+22}" y="${cy-8}" font-size="16" font-weight="700" fill="var(--cat)">${sup(q)}</text>`;return s+'</svg>'}
+ const n=q<0?8:dots;for(let side=0;side<4;side++){const cnt=(n>side?1:0)+(n>side+4?1:0),[dx,dy]=D[side];
+  for(let j=0;j<cnt;j++){const o=cnt===2?(j?6:-6):0,x=cx+dx+(side%2===0?o:0),y=cy+dy+(side%2===1?o:0)-1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="var(--ele)"/>`}}
+ s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text>`;
+ if(q<0)s+=`<text x="${cx-40}" y="${cy+12}" font-size="40" fill="var(--muted)">[</text><text x="${cx+30}" y="${cy+12}" font-size="40" fill="var(--muted)">]</text><text x="${cx+44}" y="${cy-14}" font-size="16" font-weight="700" fill="var(--an)">${sup(q)}</text>`;
+ return s+'</svg>'}
+
+/* ---------- Module 1: valence electrons ---------- */
+const PT_COLS=[1,2,13,14,15,16,17,18];
+const M1Q={na:{q:'Sodium is 2-8-1. Would it more commonly gain one electron or lose one electron to get a stable, noble-gas-like configuration?',o:[['Lose one electron',1,'Losing its 1 valence electron leaves 2-8, like neon.'],['Gain one electron',0,'Gaining one gives 2-8-2, which is not a full outer shell. Losing 1 is far easier.']]},
+ cl:{q:'Chlorine is 2-8-7. Would it more commonly gain one electron or lose seven electrons?',o:[['Gain one electron',1,'Gaining 1 electron gives 2-8-8, like argon.'],['Lose seven electrons',0,'Losing seven electrons takes far too much energy. Gaining one is easier.']]},
+ d1:{q:'Which type of element commonly loses electrons?',o:[['Metals',1,'Metals have few valence electrons and lose them to form positive ions.'],['Nonmetals',0,'Nonmetals usually gain electrons.'],['Noble gases',0,'Noble gases already have full outer shells.']]},
+ d2:{q:'Which type of element commonly gains electrons?',o:[['Nonmetals',1,'Nonmetals are close to a full outer shell, so they gain electrons.'],['Metals',0,'Metals usually lose electrons.'],['Noble gases',0,'Noble gases rarely form ions.']]},
+ d3:{q:'How can the periodic table help predict ion charges?',o:[['The group tells you the number of valence electrons, which predicts how many electrons are lost or gained.',1,'For example, Group 2 → 2 valence electrons → 2+ ion; Group 16 → 6 → gains 2 → 2− ion.'],['The atomic mass tells you the charge.',0,'Mass does not predict charge.'],['The period number equals the charge.',0,'The period tells the number of shells, not the charge.']]}};
+const m1Done=()=>['na','cl','d1','d2','d3'].every(k=>S.m1.q[k]!=null&&M1Q[k].o[S.m1.q[k]][1]);
+function m1(){const st=S.m1,e=EL[st.sel],v=val(e.Z);st.seen[e.sym]=1;
+ const grid=[`<span></span>`].slice(0,0);let cells='';PT_COLS.forEach(g=>cells+=`<span class="gh">${g}</span>`);
+ for(let p=1;p<=4;p++)PT_COLS.forEach(g=>{const el=E.find(x=>x.g===g&&periodOf(x.Z)===p);cells+=el?`<button class="elb ${el.cat} ${st.seen[el.sym]?'seen':''}" data-el="${el.sym}" aria-pressed="${el.sym===e.sym}" aria-label="${el.name}, atomic number ${el.Z}"><span class="z">${el.Z}</span><span class="s">${el.sym}</span></button>`:`<span class="gap"></span>`});
+ const showIon=S.level===1||(st.q.na!=null&&M1Q.na.o[st.q.na][1]&&st.q.cl!=null&&M1Q.cl.o[st.q.cl][1]);
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 1 · 5 min</p><h2>Valence electrons and the periodic table</h2><p>Click elements to see their electron arrangement. Look at the ${T('valence electron','valence electrons')} and predict which atoms lose or gain electrons.</p></div></div>
+ <div class="grid2"><div class="card"><div class="tablewrap"><div class="ptable">${cells}</div></div>
+  <div class="keyrow"><span><i style="background:var(--cat)"></i>metal</span><span><i style="background:var(--an)"></i>nonmetal</span><span><i style="background:var(--ok)"></i>metalloid</span><span><i style="background:var(--muted)"></i>noble gas</span><span>Transition metals not shown (only Z = 1–20).</span></div>
+  <div class="stage">${bohr(e.Z,e.Z)}</div><p class="caption">Bohr models are simplified pictures of electron arrangement. Protons (red) and neutrons (blue) are in the nucleus; electrons (grey) are in shells.</p></div>
+ <div class="stack"><div class="card"><h3>${e.name} (${e.sym})</h3><div class="readout"><div class="ro"><span>Atomic number</span><b>${e.Z}</b></div><div class="ro"><span>Protons</span><b>${e.Z}</b></div><div class="ro"><span>Electrons (neutral)</span><b>${e.Z}</b></div><div class="ro"><span>Electron configuration</span><b>${cfg(e.Z)}</b></div><div class="ro"><span>Valence electrons</span><b>${v}</b></div></div>
+  <div class="row"><div>${lewis(e.sym,v,0)}</div><p class="small muted" style="flex:1 1 160px">Lewis dot diagram: one dot for each valence electron.</p></div>
+  ${showIon?`<p class="note"><b>Trend:</b> ${e.name} ${behavior(e)}.</p>`:''}</div>
+  <div class="card"><h3>Predict</h3>${mcHTML('na',M1Q.na,st.q)}${mcHTML('cl',M1Q.cl,st.q)}</div>
+  <div class="card"><h3>Discovery questions</h3>${mcHTML('d1',M1Q.d1,st.q)}${mcHTML('d2',M1Q.d2,st.q)}${mcHTML('d3',M1Q.d3,st.q)}
+  <p class="small muted">These are useful trends, not rules that every element follows in every compound.</p></div></div></div></section>`}
+function periodOf(Z){return Z<=2?1:Z<=10?2:Z<=18?3:4}
+function m1w(){$$('[data-el]').forEach(b=>b.onclick=()=>{S.m1.sel=b.dataset.el;save();show('m1',true)});wireMC($('#views'),S.m1.q,M1Q,()=>{show('m1',true)})}
+
+/* ---------- Module 2: form ions ---------- */
+const M2EL=['Na','Mg','Al','O','S','Cl','F'];
+const M2T=()=>short()?[['Mg',2],['O',-2],['F',-1]]:[['Mg',2],['Al',3],['O',-2],['S',-2],['F',-1]];
+let m2msg='';
+const m2Done=()=>S.m2.built['Na1']&&S.m2.built['Cl-1']&&M2T().every(([s,q])=>S.m2.rows[s+q]&&S.m2.rows[s+q].ok);
+function m2(){const st=S.m2,e=EL[st.el],ne=st.e[st.el]??e.Z,q=e.Z-ne,type=q>0?'cation':q<0?'anion':'neutral atom';
+ const eq=q>0?`${e.sym} → ${e.sym}${sup(q)} + ${q>1?q:''}e⁻`:q<0?`${e.sym} + ${-q>1?-q:''}e⁻ → ${e.sym}${sup(q)}`:`${e.sym} (neutral atom)`;
+ const rows=M2T().map(([s,qq])=>{const k=s+qq,r=st.rows[k]||{},b=!!st.built[k];return `<tr><td><b>${s}${sup(qq)}</b></td><td>${b?'<span class="badge ok">built ✓</span>':'<span class="badge">build it</span>'}</td>
+  <td><input data-r="${k}" data-f="p" inputmode="numeric" aria-label="${s}${sup(qq)} protons" value="${esc(r.p||'')}" ${r.ok?'disabled class="ok"':''}></td><td><input data-r="${k}" data-f="e" inputmode="numeric" aria-label="${s}${sup(qq)} electrons" value="${esc(r.e||'')}" ${r.ok?'disabled class="ok"':''}></td>
+  <td><select data-r="${k}" data-f="q" aria-label="${s}${sup(qq)} net charge" ${r.ok?'disabled':''}><option value="">–</option>${[3,2,1,-1,-2,-3].map(c=>`<option value="${c}" ${String(r.q)===String(c)?'selected':''}>${chg(c)}</option>`).join('')}</select></td>
+  <td><select data-r="${k}" data-f="t" aria-label="${s}${sup(qq)} cation or anion" ${r.ok?'disabled':''}><option value="">–</option><option ${r.t==='cation'?'selected':''}>cation</option><option ${r.t==='anion'?'selected':''}>anion</option></select></td>
+  <td>${r.ok?'✓':`<button class="btn sm" data-chk="${k}">Check</button>`}</td></tr>`}).join('');
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 2 · 7 min</p><h2>Form positive and negative ions</h2><p>Add or remove electrons and watch the charge change. An atom that loses electrons becomes a ${T('cation')}; an atom that gains electrons becomes an ${T('anion')}.</p></div></div>
+ <div class="grid2"><div class="card"><div class="chips" role="group" aria-label="Choose an element">${M2EL.map(s=>`<button data-m2el="${s}" aria-pressed="${s===st.el}">${EL[s].name}</button>`).join('')}</div>
+  <div class="stage">${bohr(e.Z,ne)}</div>
+  <div class="row"><button class="btn" id="addE">+ Add electron</button><button class="btn" id="remE">− Remove electron</button><button class="btn ghost sm" id="remP">Remove a proton?</button><button class="btn ghost sm" id="rstA">Reset atom</button></div>
+  <p class="fb no" aria-live="polite">${m2msg}</p>
+  ${st.proton?'<p class="note mis"><b>Careful!</b> Removing a proton changes the element itself (sodium with 10 protons would be neon). Atoms form ions by gaining or losing <b>electrons</b>, not protons.</p>':''}</div>
+ <div class="stack"><div class="card"><div class="readout"><div class="ro"><span>Protons</span><b>${e.Z}</b></div><div class="ro"><span>Electrons</span><b>${ne}</b></div><div class="ro"><span>Net charge</span><b>${q>0?'+'+q:q<0?'−'+(-q):'0'}</b></div><div class="ro"><span>Notation</span><b>${e.sym}${sup(q)}</b></div><div class="ro"><span>Configuration</span><b>${cfg(ne)}</b></div><div class="ro"><span>Type</span><b style="font-size:.95rem">${type}</b></div></div>
+  <p class="eq">${eq}</p>
+  <p class="small muted">Net charge = protons − electrons = ${e.Z} − ${ne} = ${q}</p>
+  ${st.built['Na1']?'<p class="note ok"><b>A cation</b> is a positively charged ion formed when an atom loses one or more electrons.</p>':'<p class="note"><b>Investigation A:</b> choose sodium and remove one electron to make Na⁺.</p>'}
+  ${st.built['Cl-1']?'<p class="note ok"><b>An anion</b> is a negatively charged ion formed when an atom gains one or more electrons.</p>':'<p class="note"><b>Investigation B:</b> choose chlorine and add one electron to make Cl⁻.</p>'}</div>
+  <div class="card"><h3>Practice: build each ion, then describe it</h3>${hint('m2',"A metal's charge equals its valence electrons lost (Mg: 2 → 2+). A nonmetal gains enough to reach 8 (O: 6 → gains 2 → 2−).")}
+  <div class="tablewrap"><table class="m2t"><thead><tr><th>Ion</th><th>Built?</th><th>Protons</th><th>Electrons</th><th>Charge</th><th>Type</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="fb" id="m2fb" aria-live="polite"></p>
+  <p class="note mis"><b>Misconception check:</b> ions form when atoms gain or lose electrons, not protons. The number of protons never changes.</p></div></div></div></section>`}
+function m2w(){const st=S.m2,e=EL[st.el];
+ const setE=n=>{const lo=e.Z-3,hi=e.Z+3;if(n<lo||n>hi){m2msg=`In this lab, atoms lose or gain at most 3 electrons. ${e.name} usually ${behavior(e)}.`;show('m2',true);return}m2msg='';st.e[st.el]=n;const q=e.Z-n;if(q)st.built[e.sym+q]=1;save();show('m2',true)};
+ $$('[data-m2el]').forEach(b=>b.onclick=()=>{st.el=b.dataset.m2el;m2msg='';st.proton=false;save();show('m2',true)});
+ $('#addE').onclick=()=>setE((st.e[st.el]??e.Z)+1);$('#remE').onclick=()=>setE((st.e[st.el]??e.Z)-1);
+ $('#remP').onclick=()=>{st.proton=true;save();show('m2',true)};$('#rstA').onclick=()=>{st.e[st.el]=e.Z;m2msg='';st.proton=false;save();show('m2',true)};
+ $$('[data-r]').forEach(i=>i.oninput=i.onchange=()=>{const r=st.rows[i.dataset.r]=st.rows[i.dataset.r]||{};r[i.dataset.f]=i.value;save()});
+ $$('[data-chk]').forEach(b=>b.onclick=()=>{const k=b.dataset.chk,[s,qq]=M2T().find(([s,q])=>s+q===k),Z=EL[s].Z,r=st.rows[k]||{},fb=$('#m2fb');
+  if(!st.built[k]){fb.className='fb no';fb.textContent=`Build ${s}${sup(qq)} with the atom model first.`;return}
+  const errs=[];if(+r.p!==Z)errs.push('protons (the same as the neutral atom)');if(+r.e!==Z-qq)errs.push('electrons');if(+r.q!==qq)errs.push('charge');if(r.t!==(qq>0?'cation':'anion'))errs.push('type');
+  if(errs.length){fb.className='fb no';fb.textContent=`Check the ${errs.join(', ')} for ${s}${sup(qq)}.`;return}r.ok=true;save();show('m2',true);$('#m2fb').className='fb ok';$('#m2fb').textContent=`${s}${sup(qq)} is correct.`})}
+
+/* ---------- Module 3: electron transfer ---------- */
+const PAIRS=[{k:'NaCl',m:'Na',x:'Cl',nm:1,nx:1},{k:'LiF',m:'Li',x:'F',nm:1,nx:1},{k:'MgO',m:'Mg',x:'O',nm:1,nx:1},{k:'CaCl2',m:'Ca',x:'Cl',nm:1,nx:2},{k:'Al2O3',m:'Al',x:'O',nm:2,nx:3}];
+const pairs3=()=>short()?PAIRS.filter(p=>['NaCl','MgO','CaCl2'].includes(p.k)):PAIRS;
+const M3Q=[{q:'Which atom loses an electron?',o:[['Sodium',1,'Sodium has 1 valence electron and loses it.'],['Chlorine',0,'Chlorine gains an electron.'],['Both',0,'Only one atom loses an electron; the other gains it.']]},
+ {q:'Which atom gains an electron?',o:[['Chlorine',1,'Chlorine (7 valence electrons) gains 1 to reach 8.'],['Sodium',0,'Sodium loses its electron.'],['Neither',0,'The electron ends up on chlorine.']]},
+ {q:'What charge does sodium develop?',o:[['+1',1,'11 protons − 10 electrons = +1.'],['−1',0,'Losing a negative electron makes sodium positive.'],['+2',0,'Sodium lost only one electron.']]},
+ {q:'What charge does chlorine develop?',o:[['−1',1,'17 protons − 18 electrons = −1.'],['+1',0,'Gaining a negative electron makes chlorine negative.'],['−7',0,'Chlorine gained only one electron.']]},
+ {q:'Why do the resulting ions attract?',o:[['Opposite charges attract: the positive Na⁺ and negative Cl⁻ pull on each other (electrostatic attraction).',1,'That attraction is the ionic bond.'],['They share a pair of electrons.',0,'Sharing electrons is covalent bonding. Here, ions attract.'],['Like charges attract.',0,'Like charges repel; opposite charges attract.']]}];
+const FQ3={LiF:['LiF','Li₂F','LiF₂'],MgO:['MgO','Mg₂O','MgO₂'],CaCl2:['CaCl₂','CaCl','Ca₂Cl'],Al2O3:['Al₂O₃','Al₃O₂','AlO']};
+const m3qOK=()=>M3Q.every((q,i)=>S.m3.q['n'+i]!=null&&q.o[S.m3.q['n'+i]][1]);
+const m3others=()=>pairs3().filter(p=>p.k!=='NaCl'&&S.m3.fq[p.k]===0).length;
+const m3Done=()=>S.m3.done.NaCl&&m3qOK()&&m3others()>=(short()?1:2);
+const R3=52,ORD=[0,2,4,6,1,3,5,7],sAng=s=>(-90+s*45)*Math.PI/180;
+let T3=null;
+function initT3(){const p=PAIRS.find(x=>x.k===S.m3.pair)||PAIRS[0],atoms=[];
+ const ys=n=>n===1?[200]:n===2?[120,280]:[72,200,328];
+ ys(p.nm).forEach(y=>atoms.push({el:p.m,kind:'m',v:val(EL[p.m].Z),x:190,y,ax:300,occ:[]}));
+ ys(p.nx).forEach(y=>atoms.push({el:p.x,kind:'x',v:val(EL[p.x].Z),x:580,y,ax:485,occ:[]}));
+ atoms.forEach(a=>{a.occ=Array(8).fill(false);for(let i=0;i<a.v;i++)a.occ[ORD[i]]=true});
+ T3={p,atoms,tw:[],phase:'atoms',A:0,sel:null,drag:null,msg:''};
+ if(S.m3.done[p.k]){atoms.forEach(a=>{if(a.kind==='m'){a.v=0;a.occ.fill(false)}else{a.v=8;a.occ.fill(true)}});T3.phase='ions';T3.A=1}}
+const apos=a=>[lerp(a.x,a.ax,ease(T3.A)),a.y];
+const spos=(a,s)=>{const [x,y]=apos(a);return [x+R3*Math.cos(sAng(s)),y+R3*Math.sin(sAng(s))]};
+function freeSlot(a){return ORD.find(s=>!a.occ[s])}
+function doTransfer(ai,s,tj,from){const A=T3.atoms[ai],B=T3.atoms[tj];if(!A||!B||A.kind!=='m'||B.kind!=='x'||!A.occ[s]||B.v+pend(tj)>=8)return false;
+ A.occ[s]=false;A.v--;const s2=freeSlot(B);B.occ[s2]='p';const f=from||spos(A,s);T3.tw.push({tj,s2,from:f,t:0});T3.sel=null;
+ if(still())finishTweens();return true}
+const pend=j=>T3.tw.filter(w=>w.tj===j).length;
+function finishTweens(){T3.tw.forEach(w=>{const B=T3.atoms[w.tj];B.occ[w.s2]=true;B.v++});T3.tw=[];checkT3()}
+function checkT3(){if(T3.phase==='atoms'&&T3.atoms.every(a=>a.kind!=='m'||a.v===0)&&!T3.tw.length){T3.phase='ions';T3.A=still()?1:0;S.m3.done[T3.p.k]=1;save();refresh();m3panel()}}
+function autoStep(){const ai=T3.atoms.findIndex(a=>a.kind==='m'&&a.v>0);if(ai<0)return;const s=ORD.slice().reverse().find(x=>T3.atoms[ai].occ[x]===true);
+ let best=-1;T3.atoms.forEach((b,j)=>{if(b.kind==='x'&&b.v+pend(j)<8&&(best<0||b.v+pend(j)<T3.atoms[best].v+pend(best)))best=j});if(best>=0)doTransfer(ai,s,best)}
+function drawT3(){const svg=$('#t3');if(!svg)return;const fk=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-key');let s='';const ions=T3.phase==='ions';
+ if(ions&&T3.A>.5){const ms=T3.atoms.filter(a=>a.kind==='m'),xs=T3.atoms.filter(a=>a.kind==='x');xs.forEach(b=>{const m=ms.reduce((p,c)=>Math.abs(c.y-b.y)<Math.abs(p.y-b.y)?c:p,ms[0]),[x1,y1]=apos(m),[x2,y2]=apos(b);s+=`<line x1="${f1(x1+34)}" y1="${f1(y1)}" x2="${f1(x2-R3-10)}" y2="${f1(y2)}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" opacity="${f1(ease((T3.A-.5)*2))}"/>`});
+  {const b=xs[0],m=ms.reduce((p,c)=>Math.abs(c.y-b.y)<Math.abs(p.y-b.y)?c:p,ms[0]),[x1,y1]=apos(m),[x2,y2]=apos(b);s+=`<text x="${f1((x1+34+x2-R3-10)/2)}" y="${f1((y1+y2)/2-20)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)" opacity="${f1(ease((T3.A-.5)*2))}">attraction</text>`}}
+ T3.atoms.forEach((a,i)=>{const e=EL[a.el],[x,y]=apos(a),q=ions?(a.kind==='m'?val(e.Z):-(8-val(e.Z))):0,inner=shells(e.Z).slice(0,-1).join('-'),isX=a.kind==='x';
+  const showRing=!(ions&&a.kind==='m');
+  s+=`<g ${isX?`class="tgt" tabindex="${ions?-1:0}" role="button" data-key="t${i}" data-t="${i}" aria-label="${e.name} atom, ${a.v} valence electrons. Press Enter to give it the selected electron."`:''}>`;
+  if(showRing)s+=`<circle class="ring" cx="${f1(x)}" cy="${f1(y)}" r="${R3}" fill="${isX?'var(--an-soft)':'transparent'}" fill-opacity="${isX&&!ions?.5:0}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  if(ions)s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${a.kind==='m'?34:R3+9}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+  s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="25" fill="var(--panel2)" stroke="var(--muted)"/><text x="${f1(x)}" y="${f1(y+2)}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${e.sym}</text><text x="${f1(x)}" y="${f1(y+15)}" text-anchor="middle" font-size="9" fill="var(--muted)">${inner}</text>`;
+  if(ions)s+=`<text x="${f1(x+(a.kind==='m'?-32:R3+6))}" y="${f1(y-(a.kind==='m'?22:R3-8))}" text-anchor="${a.kind==='m'?'end':'start'}" font-size="20" font-weight="700" fill="${q>0?'var(--cat)':'var(--an)'}">${Math.abs(q)>1?Math.abs(q):''}${q>0?'+':'−'}</text>`;
+  s+=`</g>`;
+  if(showRing)a.occ.forEach((o,sl)=>{if(o!==true)return;const [ex,ey]=spos(a,sl),dr=T3.drag&&T3.drag.a===i&&T3.drag.s===sl,sel=T3.sel&&T3.sel.a===i&&T3.sel.s===sl,mv=a.kind==='m'&&!ions;
+   const [px,py]=dr?[T3.drag.x,T3.drag.y]:[ex,ey];
+   s+=mv?`<g class="mv ${sel?'sel':''}" tabindex="0" role="button" data-key="e${i}-${sl}" data-a="${i}" data-s="${sl}" aria-label="${e.name} valence electron${sel?', selected':''}. Press Enter to select, then press Enter on a nonmetal atom."><circle cx="${f1(px)}" cy="${f1(py)}" r="9" fill="var(--ele)" stroke="var(--particle-edge)" stroke-width="1.5"/><circle cx="${f1(px)}" cy="${f1(py)}" r="16" fill="transparent"/></g>`
+    :`<circle cx="${f1(ex)}" cy="${f1(ey)}" r="6.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`});
+  const lbl=ions?`${e.sym}${sup(q)} · ${cfg(e.Z-q)}`:`${e.name} · ${cfg(e.Z)}`;s+=`<text x="${f1(x)}" y="${f1(y+R3+(T3.atoms.length>3?17:24))}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">${lbl}</text>`});
+ T3.tw.forEach(w=>{const B=T3.atoms[w.tj],to=spos(B,w.s2),k=ease(w.t);s+=`<circle cx="${f1(lerp(w.from[0],to[0],k))}" cy="${f1(lerp(w.from[1],to[1],k))-Math.sin(k*Math.PI)*30}" r="9" fill="var(--ele)" stroke="var(--particle-edge)" stroke-width="1.5"/>`});
+ svg.innerHTML=s;if(fk){const el=svg.querySelector(`[data-key="${fk}"]`);if(el)el.focus()}
+ const left=T3.atoms.filter(a=>a.kind==='m').reduce((t,a)=>t+a.v,0);
+ const st=$('#t3msg');if(st)st.textContent=T3.msg||(ions?`Done: ${T3.atoms.filter(a=>a.kind==='m').length>1?T3.atoms.filter(a=>a.kind==='m').length+' ':''}${EL[T3.p.m].sym}${sup(val(EL[T3.p.m].Z))} and ${T3.p.nx>1?T3.p.nx+' ':''}${EL[T3.p.x].sym}${sup(-(8-val(EL[T3.p.x].Z)))} ions attract each other.`:`${left} valence electron${left===1?'':'s'} left to transfer. Drag ${left===1?'it':'them'} from ${EL[T3.p.m].name.toLowerCase()} to ${EL[T3.p.x].name.toLowerCase()} (or click an electron, then click the atom).`)}
+function t3tick(dt){if(!T3)return false;let ch=false;if(T3.tw.length){T3.tw.forEach(w=>w.t+=dt/.6);const fin=T3.tw.filter(w=>w.t>=1);if(fin.length){fin.forEach(w=>{const B=T3.atoms[w.tj];B.occ[w.s2]=true;B.v++});T3.tw=T3.tw.filter(w=>w.t<1);checkT3()}ch=true}
+ if(T3.phase==='ions'&&T3.A<1){T3.A=Math.min(1,T3.A+dt/1.4);ch=true}if(ch)drawT3();return ch}
+function m3(){const p=PAIRS.find(x=>x.k===S.m3.pair)||PAIRS[0];if(!T3||T3.p.k!==p.k)initT3();
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 3 · 8 min</p><h2>How ionic bonds form</h2><p>Drag the metal's valence electrons to the nonmetal. Watch the atoms become ions, and then watch the oppositely charged ions attract. That ${T('electrostatic attraction')} is the ${T('ionic bond')}.</p></div></div>
+ <div class="wide"><div class="card"><div class="chips" role="group" aria-label="Choose a pair">${pairs3().map(x=>`<button data-pair="${x.k}" aria-pressed="${x.k===p.k}">${EL[x.m].name}${x.nm>1?' ×'+x.nm:''} + ${EL[x.x].name}${x.nx>1?' ×'+x.nx:''}${S.m3.done[x.k]?' ✓':''}</button>`).join('')}</div>
+  <div class="stage"><svg class="big" id="t3" viewBox="0 0 800 400" role="group" aria-label="Electron transfer model"></svg></div>
+  <p class="small" id="t3msg" aria-live="polite"></p>
+  <div class="row"><button class="btn sm" id="t3auto">Transfer one electron for me</button><button class="btn ghost sm" id="t3reset">Reset</button></div>
+  <p class="caption">Simplified model: only valence electrons are drawn on the outer ring; the inner shells are written inside each kernel. Electrons stay grey after they move. Ions have a + or − symbol and a colored dashed outline (amber = cation, violet = anion).</p></div>
+ <div class="stack" id="m3side"></div></div></section>`}
+function m3panel(){const el=$('#m3side');if(!el)return;const p=T3.p,dn=!!S.m3.done[p.k];
+ let h=`<div class="card"><h3>${EL[p.m].name} + ${EL[p.x].name}</h3>${dn?'':'<p class="muted">Finish the transfer to unlock the questions.</p>'}`;
+ if(dn&&p.k==='NaCl')h+=M3Q.map((q,i)=>mcHTML('n'+i,q,S.m3.q)).join('');
+ if(dn&&p.k!=='NaCl'){const opts=FQ3[p.k];h+=`<fieldset class="mc"><legend>Which formula describes the compound these ions form?</legend>${sshuf(3,p.k).map(i=>`<label class="opt"><input type="radio" name="fq3" value="${i}" ${S.m3.fq[p.k]===i?'checked':''}><span class="formula" style="font-size:1.1rem">${opts[i]}</span></label>`).join('')}<p class="fb ${S.m3.fq[p.k]==null?'':S.m3.fq[p.k]===0?'ok':'no'}">${S.m3.fq[p.k]==null?'':S.m3.fq[p.k]===0?`Correct. Total charge: ${p.nm>1?p.nm+'(':''}+${val(EL[p.m].Z)}${p.nm>1?')':''} + ${p.nx>1?p.nx+'(':''}−${8-val(EL[p.x].Z)}${p.nx>1?')':''} = 0.`:'Not quite. Count the ions in your model: the formula shows that ratio.'}</p></fieldset>`}
+ h+=`</div><div class="card"><h3>Explain it</h3>${starter('“The ions attract because…”')}<textarea id="m3note" aria-label="Explain why the ions attract" style="min-height:80px;font-family:var(--body)">${esc(S.m3.note)}</textarea></div>
+ <div class="note"><b>Scientific accuracy:</b> this is a simplified model. Real ionic compounds form huge 3-D lattices of ions, not separate pairs. Electron transfer explains where the charges come from; the lattice of attracting ions is what makes the compound stable.</div>
+ <div class="note mis"><b>Misconception:</b> an ionic bond is not the electron moving. The transfer makes ions; the bond is the attraction between the oppositely charged ions.</div>`;
+ el.innerHTML=h;wireMC(el,S.m3.q,null,()=>{m3panel();refresh()});$$('input[name=fq3]',el).forEach(r=>r.onchange=()=>{S.m3.fq[p.k]=+r.value;save();m3panel();refresh()});$('#m3note').oninput=e=>{S.m3.note=e.target.value;save()}}
+function m3w(){drawT3();m3panel();const svg=$('#t3');
+ const toSvg=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const r=pt.matrixTransform(svg.getScreenCTM().inverse());return [r.x,r.y]};
+ svg.addEventListener('pointerdown',ev=>{const g=ev.target.closest('.mv');if(!g||T3.phase!=='atoms')return;ev.preventDefault();const [x,y]=toSvg(ev);T3.drag={a:+g.dataset.a,s:+g.dataset.s,x,y,sx:x,sy:y,moved:false};try{svg.setPointerCapture(ev.pointerId)}catch(e){}});
+ svg.addEventListener('pointermove',ev=>{if(!T3.drag)return;const [x,y]=toSvg(ev);T3.drag.x=x;T3.drag.y=y;if(Math.hypot(x-T3.drag.sx,y-T3.drag.sy)>6)T3.drag.moved=true;drawT3()});
+ svg.addEventListener('pointerup',ev=>{const d=T3.drag;if(!d)return;T3.drag=null;T3.msg='';
+  if(!d.moved){T3.sel=T3.sel&&T3.sel.a===d.a&&T3.sel.s===d.s?null:{a:d.a,s:d.s};drawT3();return}
+  const j=T3.atoms.findIndex((b,j)=>b.kind==='x'&&Math.hypot(d.x-apos(b)[0],d.y-apos(b)[1])<R3+24);
+  if(j<0){T3.msg='Drop the electron onto a nonmetal atom.';drawT3();return}
+  if(!doTransfer(d.a,d.s,j,[d.x,d.y]))T3.msg=`That ${EL[T3.atoms[j].el].name.toLowerCase()} atom already has 8 valence electrons. Try another one.`;drawT3()});
+ svg.addEventListener('click',ev=>{const g=ev.target.closest('.tgt');if(!g||T3.phase!=='atoms')return;const j=+g.dataset.t;if(!T3.sel){T3.msg='Select one of the metal’s electrons first.';drawT3();return}
+  if(!doTransfer(T3.sel.a,T3.sel.s,j))T3.msg='That atom already has 8 valence electrons.';else T3.msg='';drawT3()});
+ svg.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const g=ev.target.closest('.mv,.tgt');if(!g)return;ev.preventDefault();
+  if(g.classList.contains('mv')){const a=+g.dataset.a,s=+g.dataset.s;T3.sel=T3.sel&&T3.sel.a===a&&T3.sel.s===s?null:{a,s};T3.msg=T3.sel?'Electron selected. Now press Enter on a nonmetal atom.':'';drawT3()}
+  else{const j=+g.dataset.t;if(T3.sel){if(!doTransfer(T3.sel.a,T3.sel.s,j))T3.msg='That atom already has 8 valence electrons.'}else{const ai=T3.atoms.findIndex(a=>a.kind==='m'&&a.v>0);if(ai>=0)doTransfer(ai,ORD.slice().reverse().find(x=>T3.atoms[ai].occ[x]===true),j)}drawT3()}});
+ $$('[data-pair]').forEach(b=>b.onclick=()=>{S.m3.pair=b.dataset.pair;save();T3=null;show('m3',true)});
+ $('#t3auto').onclick=()=>{autoStep();drawT3()};$('#t3reset').onclick=()=>{delete S.m3.done[T3.p.k];save();T3=null;show('m3',true)}}
+
+/* ---------- Builder (Module 4 + polyatomic extension) ---------- */
+const ION={Li:['Li',1,'lithium'],Na:['Na',1,'sodium'],K:['K',1,'potassium'],Mg:['Mg',2,'magnesium'],Ca:['Ca',2,'calcium'],Al:['Al',3,'aluminum'],
+ F:['F',-1,'fluoride'],Cl:['Cl',-1,'chloride'],O:['O',-2,'oxide'],S:['S',-2,'sulfide'],N:['N',-3,'nitride'],
+ Rb:['Rb',1,'rubidium',1],Ba:['Ba',2,'barium',2],Br:['Br',-1,'bromide',17],Se:['Se',-2,'selenide',16],P:['P',-3,'phosphide',15],
+ NH4:['NH4',1,'ammonium'],OH:['OH',-1,'hydroxide'],NO3:['NO3',-1,'nitrate'],SO4:['SO4',-2,'sulfate'],CO3:['CO3',-2,'carbonate']};
+const POLY=new Set(['NH4','OH','NO3','SO4','CO3']);
+const iq=k=>ION[k][1],isym=k=>toSub(ION[k][0]),iname=k=>ION[k][2];
+const part=(k,n)=>n===1?ION[k][0]:POLY.has(k)?`(${ION[k][0]})${n}`:`${ION[k][0]}${n}`;
+const formulaOf=(c,a,nc,na)=>part(c,nc)+part(a,na);
+function ratio(c,a){const qc=iq(c),qa=-iq(a),l=qc*qa/gcd(qc,qa);return [l/qc,l/qa]}
+const GUIDE4={NaCl:'Na⁺ is +1 and Cl⁻ is −1, so one of each gives a total charge of 0.',MgCl:'Mg²⁺ is +2, but each Cl⁻ is only −1. How many chloride ions does it take to cancel +2?',AlO:'Al³⁺ is +3 and O²⁻ is −2. Find the smallest total that both 3 and 2 divide into (6): how many of each ion make +6 and −6?'};
+const BCFG={m4:{cats:['Li','Na','K','Mg','Ca','Al'],ans:['F','Cl','O','S','N'],
+  targets:()=>{const g=[['Na','Cl',1],['Mg','Cl',1],['Al','O',1]],p=short()?[['Na','O'],['Ca','Cl'],['Al','N'],['Mg','N']]:[['Li','F'],['Na','O'],['Mg','O'],['Ca','Cl'],['K','S'],['Al','N'],['Mg','N'],['Al','S']];
+   const t=[...g.map(([c,a])=>({c,a,g:1})),...p.map(([c,a])=>({c,a}))];if(S.level===4)t.push(...[['Ba','Br'],['Rb','Se'],['Ba','P']].map(([c,a])=>({c,a,inf:1,opt:1})));return t}},
+ mx:{cats:['NH4','Na','K','Mg','Ca'],ans:['OH','NO3','SO4','CO3','Cl'],targets:()=>[['Na','OH'],['Ca','OH'],['Mg','NO3'],['NH4','SO4']].map(([c,a])=>({c,a}))}};
+const tkey=t=>t.c+t.a;
+const bDone=k=>BCFG[k].targets().filter(t=>!t.opt).every(t=>S[k].done[tkey(t)]);
+let bmsg={m4:'',mx:''},bfb={m4:'',mx:''};
+function ionBtn(k,kind,pressed){return `<button class="ion ${kind}" draggable="true" data-ion="${k}" aria-pressed="${pressed}" aria-label="${iname(k)} ion ${isym(k)}${sup(iq(k))}, charge ${chg(iq(k))}. Activate to add one.">${isym(k)}${sup(iq(k))}<small>${iname(k)}</small></button>`}
+function builder(k){const st=S[k],cf=BCFG[k],ts=cf.targets();st.ti=clamp(st.ti,0,ts.length-1);const t=ts[st.ti],tk=tkey(t),done=!!st.done[tk];
+ const inf=st.inf[tk]||{},infOK=!t.inf||inf.ok;
+ const cats=[...cf.cats,...(t.inf&&infOK?[t.c]:[])],ans=[...cf.ans,...(t.inf&&infOK?[t.a]:[])];
+ const qc=st.c?iq(st.c):0,qa=st.a?iq(st.a):0,pos=st.nc*qc,neg=st.na*qa,net=pos+neg,both=st.c&&st.a&&st.nc>0&&st.na>0,bal=both&&net===0,low=bal&&gcd(st.nc,st.na)===1;
+ let status=!both?'Choose a positive ion and a negative ion, then adjust the numbers.':net>0?`Your compound still has a net positive charge (+${net}). Add enough negative ions to balance the total charge.`:net<0?`Your compound still has a net negative charge (−${-net}). Add enough positive ions to balance the total charge.`:!low?`Balanced, but not the lowest whole-number ratio. Both numbers can be divided by ${gcd(st.nc,st.na)}.`:'Balanced! The total charge is 0. Now write the formula.';
+ const zone=both||st.c||st.a?[...Array(st.nc)].map(()=>`<span class="ion sm cat">${isym(st.c)}${sup(qc)}</span>`).join('')+[...Array(st.na)].map(()=>`<span class="ion sm an">${isym(st.a)}${sup(qa)}</span>`).join(''):'<span class="ph">Drag ions here, or click an ion to add it.</span>';
+ const ctr=(side,key,n,q)=>`<div class="counter"><button class="cb" data-cnt="${side}" data-d="-1" ${!key||!n?'disabled':''} aria-label="Remove one ${key?iname(key):''} ion">−</button><b aria-live="polite">${n}</b><button class="cb" data-cnt="${side}" data-d="1" ${!key?'disabled':''} aria-label="Add one ${key?iname(key):''} ion">+</button><div><div style="font-weight:700">${key?`${isym(key)}${sup(q)} ${iname(key)} ions`:side==='c'?'positive ion':'negative ion'}</div><div class="small muted">${key?`Charge each: ${chg(q)} · total ${n*q>0?'+':n*q<0?'−':''}${Math.abs(n*q)}`:'choose one above'}</div></div></div>`;
+ const name=`${iname(t.c)} ${iname(t.a)}`;
+ return `<div class="tchips" role="group" aria-label="Compounds to build">${ts.map((x,i)=>`<button data-ti="${i}" aria-current="${i===st.ti}" class="${st.done[tkey(x)]?'ok':''}">${x.g?'Example: ':''}${x.inf?'★ ':''}${st.done[tkey(x)]?toSub(formulaOf(x.c,x.a,...ratio(x.c,x.a))):(x.c+' + '+x.a)}</button>`).join('')}</div>
+ <div class="wide"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="text-transform:capitalize">Build ${name}</h3>${done?'<span class="badge ok">done ✓</span>':''}</div>
+  <div class="steps4"><span class="${st.c===t.c&&st.a===t.a?'ok':''}">1–2. Choose the ions</span><span class="${bal?'ok':''}">3. Balance charges</span><span class="${low?'ok':''}">4. Lowest ratio</span><span class="${done?'ok':''}">5–6. Formula, total = 0</span></div>
+  ${t.inf&&!infOK?`<div class="note"><b>Unfamiliar elements:</b> ${ION[t.c][0]} is in Group ${ION[t.c][3]} and ${ION[t.a][0]} is in Group ${ION[t.a][3]}. Predict each ion's charge to unlock them.<div class="row" style="margin-top:8px"><label class="small">${ION[t.c][0]} ion <select data-inf="c">${['','+1','+2','+3','−1','−2','−3'].map(o=>`<option ${inf.c===o?'selected':''}>${o}</option>`).join('')}</select></label><label class="small">${ION[t.a][0]} ion <select data-inf="a">${['','+1','+2','+3','−1','−2','−3'].map(o=>`<option ${inf.a===o?'selected':''}>${o}</option>`).join('')}</select></label><button class="btn sm" id="infChk">Check charges</button></div><p class="fb" id="infFb"></p></div>`:''}
+  <div><p class="small muted" style="margin-bottom:6px">Positive ions (cations)</p><div class="bank">${cats.map(c=>ionBtn(c,'cat',st.c===c)).join('')}</div></div>
+  <div><p class="small muted" style="margin-bottom:6px">Negative ions (anions)</p><div class="bank">${ans.map(a=>ionBtn(a,'an',st.a===a)).join('')}</div></div>
+  <div class="zone" id="zone" aria-label="Compound building area">${zone}</div>
+  <div class="counts">${ctr('c',st.c,st.nc,qc)}${ctr('a',st.a,st.na,qa)}</div>
+  <div class="netbox"><div><div class="small muted">Total electrical charge</div><div class="net ${!both?'':net===0?'zero':'off'}">${!both?'–':net>0?'+'+net:net<0?'−'+(-net):'0'}</div></div><div class="eq" style="flex:1 1 220px">${both?`${st.nc}(${chg(qc)}) + ${st.na}(${chg(qa)}) = ${net>0?'+':net<0?'−':''}${Math.abs(net)}`:''}<p class="small" aria-live="polite">${status}</p></div><button class="btn ghost sm" id="bReset">Reset</button></div>
+  <div class="row"><label class="fld" style="flex:1 1 220px">Write the formula<input id="fIn" autocomplete="off" spellcheck="false" placeholder="e.g. NaCl" value="${esc(st.f)}" ${low&&!done?'':'disabled'} class="${done?'ok':''}"></label><button class="btn" id="fChk" ${low&&!done?'':'disabled'}>Check formula</button></div>
+  <p class="fb ${bfb[k].startsWith('✓')?'ok':'no'}" aria-live="polite">${esc(bfb[k])}</p>
+  ${done?`<div class="note ok"><span class="formula">${toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))}</span> is one formula unit: the lowest whole-number ratio of ions in a huge crystal lattice, not a single molecule.${st.ti<ts.length-1?' <button class="btn sm" id="bNext">Next compound ▶</button>':''}</div>`:''}</div>
+ <div class="stack"><div class="card"><h3>Formula rules</h3><ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Write the cation first, then the anion.</li><li>Use subscripts for the lowest whole-number ratio.</li><li>Don't write charges in the final formula.</li><li>Don't write a subscript of 1.</li>${k==='mx'?'<li>Put parentheses around a polyatomic ion when you need more than one: Ca(OH)₂.</li>':''}<li>An ionic formula is a formula unit, not a molecule.</li></ol></div>
+  ${t.g?`<div class="card">${hint('g'+tk,GUIDE4[tk]||'')}</div>`:''}
+  <div class="note mis"><b>Misconception:</b> ionic compounds don't need equal numbers of ions. The total positive and negative charges must balance (MgCl₂ has 1 Mg²⁺ and 2 Cl⁻).</div>
+  <div class="note mis"><b>Misconception:</b> not all ions are +1 or −1, and metals don't always lose one electron: Mg²⁺, Al³⁺, O²⁻, N³⁻.</div></div></div>`}
+function checkFormula(k){const st=S[k],t=BCFG[k].targets()[st.ti],raw=st.f||'',s=fromSub(raw);
+ if(!(st.c===t.c&&st.a===t.a))return `Your ions make a neutral compound, but this one is ${iname(t.c)} ${iname(t.a)}. Use ${iname(t.c)} and ${iname(t.a)} ions.`;
+ const right=formulaOf(t.c,t.a,st.nc,st.na);
+ if(!s)return 'Type the formula first.';
+ if(/[+\-−⁺⁻^]/.test(raw))return "Don't write charges in the final formula. The charges cancel, so the compound is neutral.";
+ if(s===right)return null;
+ if(s.toLowerCase()===right.toLowerCase())return 'Check capital letters: each element symbol starts with a capital letter, and a second letter is lowercase.';
+ const an=ION[t.a][0];if(s.startsWith(an)||s.startsWith('('+an))return 'Write the cation (positive ion) first, then the anion.';
+ if(/[A-Za-z)]1(?!\d)/.test(s))return "Don't write a subscript of 1. A symbol with no subscript means one.";
+ if((POLY.has(t.c)&&st.nc>1||POLY.has(t.a)&&st.na>1)&&!s.includes('('))return 'Use parentheses around a polyatomic ion when you need more than one of it.';
+ return 'Not quite. The subscripts should match the number of each ion in your balanced model.'}
+function builderW(k,view){const st=S[k],cf=BCFG[k],ts=cf.targets(),t=ts[st.ti],tk=tkey(t);const rer=()=>show(view,true);
+ const add=key=>{const c=cf.cats.includes(key)||key===t.c&&ION[key][1]>0;bfb[k]='';if(iq(key)>0){if(st.c!==key){st.c=key;st.nc=1}else st.nc=Math.min(9,st.nc+1)}else{if(st.a!==key){st.a=key;st.na=1}else st.na=Math.min(9,st.na+1)}st.f='';save();rer()};
+ $$('[data-ion]').forEach(b=>{b.onclick=()=>add(b.dataset.ion);b.ondragstart=e=>{try{e.dataTransfer.setData('text/plain',b.dataset.ion)}catch(x){}}});
+ const z=$('#zone');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');const key=e.dataTransfer.getData('text/plain');if(ION[key])add(key)};
+ $$('[data-cnt]').forEach(b=>b.onclick=()=>{const side=b.dataset.cnt,d=+b.dataset.d;bfb[k]='';if(side==='c'){st.nc=clamp(st.nc+d,0,9);if(!st.nc)st.c=null}else{st.na=clamp(st.na+d,0,9);if(!st.na)st.a=null}st.f='';save();rer()});
+ $('#bReset').onclick=()=>{st.c=st.a=null;st.nc=st.na=0;st.f='';bfb[k]='';save();rer()};
+ const fi=$('#fIn');fi.oninput=()=>{st.f=fi.value;save()};fi.onkeydown=e=>{if(e.key==='Enter')$('#fChk').click()};
+ $('#fChk').onclick=()=>{const err=checkFormula(k);if(err){bfb[k]=err;rer();setTimeout(()=>{const f=$('#fIn');if(f)f.focus()},0);return}st.done[tk]=1;bfb[k]='✓ Correct! Total charge = 0.';save();rer()};
+ $$('[data-ti]').forEach(b=>b.onclick=()=>{st.ti=+b.dataset.ti;st.c=st.a=null;st.nc=st.na=0;st.f='';bfb[k]='';save();rer()});
+ const nx=$('#bNext');if(nx)nx.onclick=()=>{st.ti++;st.c=st.a=null;st.nc=st.na=0;st.f='';bfb[k]='';save();rer()};
+ const ic=$('#infChk');if(ic)ic.onclick=()=>{const inf=st.inf[tk]=st.inf[tk]||{};inf.c=$('[data-inf=c]').value;inf.a=$('[data-inf=a]').value;const want=q=>(q>0?'+':'−')+Math.abs(q);
+  if(inf.c===want(iq(t.c))&&inf.a===want(iq(t.a))){inf.ok=true;save();rer()}else{save();$('#infFb').className='fb no';$('#infFb').textContent='Not yet. Group 1 → +1, Group 2 → +2; Group 15 → −3, 16 → −2, 17 → −1.'}}}
+function m4(){return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 4 · 10 min</p><h2>Build ionic compounds</h2><p>Combine positive and negative ions until the total charge is zero. The numbers of each ion give the ${T('chemical formula')}. ${T('charge neutrality','Charge neutrality')} is the goal, not equal numbers of ions.</p></div></div>${builder('m4')}</section>`}
+function mx(){return `<section><div class="shead"><div class="t"><p class="eyebrow">Optional extension · 5 min</p><h2>Polyatomic ions</h2><p>A polyatomic ion is a group of atoms with one overall charge, like OH⁻ or SO₄²⁻. It stays together as a unit. Use parentheses when a formula needs more than one of the same polyatomic ion.</p></div></div>${builder('mx')}</section>`}
+
+/* ---------- Module 5: properties ---------- */
+const COND=[['solid','Solid NaCl',false,'Does not conduct appreciably: the ions are held in fixed positions in the lattice, so they cannot move to carry charge.'],
+ ['molten','Molten NaCl (melted)',true,'Conducts: melting frees the ions to move, so they carry charge through the liquid.'],
+ ['aq','NaCl dissolved in water',true,'Conducts: the dissolved ions move freely through the water and carry charge.']];
+const M5K={q:'Why does solid sodium chloride fail to conduct electricity, while molten sodium chloride does?',o:[['In the solid, the ions cannot move; when molten, the ions are free to move and carry charge.',1,'Conductivity depends on mobile charged particles.'],['Solid NaCl has no ions; melting creates them.',0,'The ions are there in the solid too; they just cannot move.'],['Molten NaCl has free electrons like a metal.',0,'The moving charges in molten NaCl are ions, not free electrons.'],['Heat itself carries the current.',0,'Heat does not carry electric current; moving charges do.']]};
+const m5Done=()=>COND.every(c=>S.m5.rev[c[0]])&&S.m5.force&&S.m5.q!=null&&M5K.o[S.m5.q][1];
+function latSVG(){const st=S.m5,ya=st.yaw*Math.PI/180,pi=st.pitch*Math.PI/180,sc=72*st.zoom,P=[];
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){let x=i,y=j,z=k;let x1=x*Math.cos(ya)+z*Math.sin(ya),z1=-x*Math.sin(ya)+z*Math.cos(ya);let y1=y*Math.cos(pi)-z1*Math.sin(pi),z2=y*Math.sin(pi)+z1*Math.cos(pi);P.push({i,j,k,X:200+x1*sc,Y:170+y1*sc,Z:z2,na:((i+j+k)%2+2)%2===1})}
+ const L=[];P.forEach((a,ai)=>P.forEach((b,bi)=>{if(bi>ai&&Math.abs(a.i-b.i)+Math.abs(a.j-b.j)+Math.abs(a.k-b.k)===1)L.push([a,b])}));
+ let s=L.map(([a,b])=>`<line x1="${f1(a.X)}" y1="${f1(a.Y)}" x2="${f1(b.X)}" y2="${f1(b.Y)}" stroke="var(--line)" stroke-width="2"/>`).join('');
+ P.sort((a,b)=>a.Z-b.Z).forEach(p=>{const d=1+p.Z*.12,r=(p.na?11:17)*st.zoom*d;s+=`<circle cx="${f1(p.X)}" cy="${f1(p.Y)}" r="${f1(r)}" fill="${p.na?'var(--cat)':'var(--an)'}" stroke="var(--particle-edge)" stroke-width="1.5"/><text x="${f1(p.X)}" y="${f1(p.Y+r*.38)}" text-anchor="middle" font-size="${f1(r*1.1)}" font-weight="700" fill="var(--particle-edge)">${p.na?'+':'−'}</text>`});
+ return s}
+function condSVG(c,rev){const [k,,on]=c;let s=`<rect x="20" y="64" width="160" height="70" rx="6" fill="var(--bg2)" stroke="var(--muted)"/>`;
+ s+=`<path d="M60,70 V20 H86 M114,20 H140 V70" fill="none" stroke="var(--muted)" stroke-width="2"/><rect x="56" y="70" width="8" height="46" fill="var(--muted)"/><rect x="136" y="70" width="8" height="46" fill="var(--muted)"/><circle cx="100" cy="20" r="13" fill="${rev&&on?'var(--bulb)':'var(--panel)'}" stroke="var(--muted)" stroke-width="2"/>${rev&&on?'<circle cx="100" cy="20" r="22" fill="var(--bulb)" opacity=".25"/>':''}`;
+ if(k==='aq')for(let i=0;i<14;i++)s+=`<circle cx="${30+(i*37)%140}" cy="${80+(i*23)%46}" r="3" fill="var(--line)"/>`;
+ if(k==='molten')s+=`<path d="M70,140 q5,-8 0,-14 q10,6 6,14 M120,140 q5,-8 0,-14 q10,6 6,14" fill="none" stroke="var(--cat)" stroke-width="2"/>`;
+ const pts=k==='solid'?[...Array(12).keys()].map(i=>[78+(i%4)*15,82+Math.floor(i/4)*15,(i%4+Math.floor(i/4))%2]):[[34,86,0],[80,120,1],[100,84,0],[160,104,1],[120,112,0],[44,118,1],[150,80,0],[90,100,1],[128,92,1],[66,96,0]];
+ pts.forEach(([x,y,t],i)=>{s+=`<g class="${rev&&on?'mob':''}" style="animation-delay:-${(i*.37).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${t?5:7}" fill="${t?'var(--cat)':'var(--an)'}"/><text x="${x}" y="${y+3}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--particle-edge)">${t?'+':'−'}</text></g>`});
+ return `<svg viewBox="0 0 200 140" role="img" aria-label="${c[1]} in a circuit${rev?', bulb '+(on?'lit':'off'):''}">${s}</svg>`}
+function brittleSVG(){const f=S.m5.force;let bot='',top='';
+ for(let r=0;r<4;r++)for(let c=0;c<8;c++){const pos=(r+c)%2===0,x=40+c*44,y=40+r*40,ion=`<circle cx="${x}" cy="${y}" r="${pos?12:16}" fill="${pos?'var(--cat)':'var(--an)'}" stroke="var(--particle-edge)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--particle-edge)">${pos?'+':'−'}</text>`;if(r<2)top+=ion;else bot+=ion}
+ return `<svg viewBox="0 0 420 200" role="img" aria-label="Ionic crystal ${f?'shifted and cracked: like charges line up and repel':'before force is applied'}" id="brSvg">${bot}<g id="topL" class="shiftg" style="transform:${f?'translate(44px,-24px)':'translate(0,0)'}">${top}</g>
+ <g id="rep" opacity="${f?1:0}">${[0,2,4,6].map(c=>`<text x="${84+c*44-22}" y="105" text-anchor="middle" font-size="16" font-weight="700" fill="var(--no)">⇕</text>`).join('')}<text x="400" y="110" text-anchor="end" font-size="12" font-weight="700" fill="var(--no)">like charges repel → crack</text></g>
+ <text x="8" y="22" font-size="12" font-weight="700" fill="var(--accent)">force →</text></svg>`}
+function m5(){const st=S.m5;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 5 · 5 min</p><h2>Properties of ionic compounds</h2><p>Ionic compounds are ${T('crystal lattice','crystal lattices')}: each ion is surrounded by ions of the opposite charge. That structure explains their properties.</p></div></div>
+ <div class="grid2"><div class="card"><h3>Sodium chloride lattice</h3><div class="stage"><svg class="big" id="lat" viewBox="0 0 400 340" role="img" aria-label="3-D sodium chloride lattice: alternating Na⁺ and Cl⁻ ions">${latSVG()}</svg></div>
+  <div class="fields"><label class="fld">Rotate<input type="range" id="yawR" min="0" max="360" value="${st.yaw}"></label><label class="fld">Tilt<input type="range" id="pitR" min="-70" max="70" value="${st.pitch}"></label><label class="fld">Zoom<input type="range" id="zoomR" min="0.7" max="1.4" step="0.05" value="${st.zoom}"></label></div>
+  <p class="caption">Drag the model or use the sliders. Amber + = Na⁺ (smaller), violet − = Cl⁻ (larger). Each ion touches six ions of the opposite charge.</p></div>
+ <div class="card"><h3>Investigation B: brittleness</h3><div class="stage">${brittleSVG()}</div><div class="row"><button class="btn" id="forceBtn" ${st.force?'disabled':''}>Apply force</button><button class="btn ghost sm" id="forceReset">Reset crystal</button></div>
+  <p class="${st.force?'note':'muted small'}" id="brTxt">${st.force?'The force shifted one layer by one ion. Now + sits next to + and − next to −. Like charges repel, so the crystal cracks. That is why ionic solids are brittle.':'Predict: what happens when a force pushes the top layers sideways?'}</p>
+  <h3>Investigation C: melting point</h3><p>Strong electrostatic attractions hold every ion in the lattice, so a lot of energy is needed to separate the ions enough to melt. Ionic compounds often have high melting points (NaCl melts at 801 °C), though values vary with the ions and lattice.</p></div></div>
+ <div class="card"><h3>Investigation A: electrical conductivity</h3><p>Predict whether each sample conducts electricity, then reveal.</p>
+  <div class="condgrid">${COND.map(c=>{const p=st.pred[c[0]],r=st.rev[c[0]],ok=r&&(p==='yes')===c[2];return `<div class="cond ${r?(ok?'ok':'no'):''}"><b>${c[1]}</b>${condSVG(c,r)}<label class="fld">Prediction<select data-pred="${c[0]}" ${r?'disabled':''}><option value="">Choose…</option><option value="yes" ${p==='yes'?'selected':''}>Conducts</option><option value="no" ${p==='no'?'selected':''}>Does not conduct</option></select></label><button class="btn sm" data-rev="${c[0]}" ${!p||r?'disabled':''}>Reveal</button>${r?`<p class="fb ${ok?'ok':'no'}">${ok?'Your prediction was right.':'Not what you predicted.'}</p><p class="small">${c[3]}</p>`:''}</div>`}).join('')}</div>
+  <p class="note mis"><b>Misconception:</b> ionic compounds do not conduct in every state. The ions must be free to move.</p></div>
+ <div class="card"><h3>Knowledge check</h3>${mcHTML('k',M5K,{k:st.q})}</div></section>`}
+function m5w(){const st=S.m5,svg=$('#lat');const dl=()=>{svg.innerHTML=latSVG()};
+ $('#yawR').oninput=e=>{st.yaw=+e.target.value;save();dl()};$('#pitR').oninput=e=>{st.pitch=+e.target.value;save();dl()};$('#zoomR').oninput=e=>{st.zoom=+e.target.value;save();dl()};
+ let dg=null;svg.addEventListener('pointerdown',e=>{dg={x:e.clientX,y:e.clientY,yaw:st.yaw,pit:st.pitch};try{svg.setPointerCapture(e.pointerId)}catch(x){}});
+ svg.addEventListener('pointermove',e=>{if(!dg)return;st.yaw=((dg.yaw+(e.clientX-dg.x)*.6)%360+360)%360;st.pitch=clamp(dg.pit-(e.clientY-dg.y)*.5,-70,70);$('#yawR').value=st.yaw;$('#pitR').value=st.pitch;dl()});
+ svg.addEventListener('pointerup',()=>{dg=null;save()});
+ $$('[data-pred]').forEach(s=>s.onchange=()=>{st.pred[s.dataset.pred]=s.value;save();show('m5',true)});
+ $$('[data-rev]').forEach(b=>b.onclick=()=>{st.rev[b.dataset.rev]=1;save();show('m5',true)});
+ $('#forceBtn').onclick=()=>{st.force=true;save();const g=$('#topL');g.style.transform='translate(44px,0)';$('#forceBtn').disabled=true;
+  const fin=()=>{if(S.view!=='m5')return;show('m5',true)};if(still())fin();else setTimeout(fin,950)};
+ $('#forceReset').onclick=()=>{st.force=false;save();show('m5',true)};
+ $$('[data-mc="k"] input').forEach(r=>r.onchange=()=>{st.q=+r.value;save();show('m5',true)})}
+
+/* ---------- Module 6: detective challenge ---------- */
+const DQ=[{t:'mc',q:'A sodium atom loses one electron. What charge does it form?',o:['+1','−1','+11','0'],a:0,h:'Losing a negative electron leaves one more proton than electrons.',x:'Sodium goes from 11 protons and 11 electrons to 11 protons and 10 electrons: +1.'},
+ {t:'mc',q:'An oxygen atom gains two electrons. What ion forms?',o:['O²⁻','O²⁺','O⁻','O⁶⁻'],a:0,h:'Each gained electron adds a −1 charge.',x:'8 protons and 10 electrons gives a charge of −2: O²⁻.'},
+ {t:'mc',q:'Which type of element commonly forms a cation?',o:['Metal','Nonmetal','Noble gas','Metalloid'],a:0,h:'Which elements have only 1–3 valence electrons?',x:'Metals lose their few valence electrons to form positive ions (cations).'},
+ {t:'mc',q:'Which force holds oppositely charged ions together?',o:['Electrostatic attraction','Magnetic force','Gravity','Nuclear force'],a:0,h:'Think about how + and − charges interact.',x:'Opposite electric charges attract: that electrostatic attraction is the ionic bond.'},
+ {t:'f',q:'Write the formula of the compound formed from Ca²⁺ and F⁻.',a:'CaF2',h:'How many −1 charges cancel +2?',x:'One Ca²⁺ (+2) needs two F⁻ (2 × −1): CaF₂.'},
+ {t:'f',q:'Write the formula of the compound formed from Al³⁺ and O²⁻.',a:'Al2O3',h:'Find the smallest total charge that both 3 and 2 divide into.',x:'2 Al³⁺ = +6 and 3 O²⁻ = −6, so the formula is Al₂O₃.'},
+ {t:'n',q:'How many chloride ions (Cl⁻) are needed to balance one Mg²⁺ ion?',a:'2',h:'Each Cl⁻ is −1. Mg²⁺ is +2.',x:'Two Cl⁻ ions give −2, which balances +2 (MgCl₂).'},
+ {t:'mc',q:'Why do ionic substances often have high melting points?',o:['Strong electrostatic attractions between ions must be overcome to separate them.','Ionic compounds are made of very large molecules.','The ions share electrons very strongly.','All metals melt at high temperatures.'],a:0,h:'What holds the lattice together?',x:'Melting requires separating ions held by strong attractions in every direction of the lattice.'},
+ {t:'mc',q:'Why can molten ionic compounds conduct electricity?',o:['Their ions can move and carry charge.','They have free electrons like a metal.','All liquids conduct electricity.','The heat carries the current.'],a:0,h:'What changes about the ions when the solid melts?',x:'In the liquid, ions are free to move, so they can carry charge.'},
+ {t:'f',q:'A compound contains three Mg²⁺ ions and two N³⁻ ions. Write its chemical formula.',a:'Mg3N2',h:'The subscripts are the numbers of each ion.',x:'3(+2) + 2(−3) = 0, so the formula is Mg₃N₂.'}];
+function dOK(i,v){const q=DQ[i];if(v==null||v==='')return false;if(q.t==='mc')return +v===q.a;if(q.t==='n')return /^(2|two)$/i.test(String(v).trim());return fromSub(v)===q.a}
+const mastery=c=>c>=9?'Mastery':c>=7?'Proficient':c>=5?'Approaching':'Developing';
+function m6(){const st=S.m6,res=st.res,sub=st.sub;
+ const cards=DQ.map((q,i)=>{const v=st.a[i],lock=res&&res[i],showR=sub&&res;const cls=showR?(res[i]?'ok':'no'):'';
+  const inp=q.t==='mc'?sshuf(q.o.length,'d'+i).map(j=>`<label class="opt"><input type="radio" name="dq${i}" data-dq="${i}" value="${j}" ${String(v)===String(j)?'checked':''} ${sub||lock?'disabled':''}><span>${q.o[j]}</span></label>`).join('')
+   :`<label class="fld" style="max-width:240px">${q.t==='f'?'Formula':'Answer'}<input data-dq="${i}" autocomplete="off" spellcheck="false" value="${esc(v||'')}" ${sub||lock?'disabled':''} aria-label="Answer to challenge ${i+1}"></label>`;
+  return `<div class="fq ${cls}"><div class="qh"><span class="qn">Challenge ${i+1}</span>${showR?`<span class="badge ${res[i]?'ok':'no'}">${res[i]?'correct':'missed'}</span>`:''}</div><p>${q.q}</p>${inp}
+   ${!sub&&!lock&&S.level<=2?(st.hint[i]?`<p class="hint"><b>Hint:</b> ${q.h}</p>`:`<button class="btn ghost sm" data-dh="${i}">Hint</button>`):''}
+   ${showR&&!res[i]?`<p class="exp">${q.x}</p>`:''}</div>`}).join('');
+ const c=res?res.filter(Boolean).length:0;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 6 · 10 min</p><h2>Ionic Bonding Detective: Build the Compound!</h2><p>Ten Regents-style challenges. Answer them all, then submit. Answers are revealed only after you submit.</p></div></div>
+ ${sub&&res?`<div class="card"><div class="row" style="justify-content:space-between"><div><p class="scoreline">${c}/10 · ${c*10}%</p><p><b>${mastery(c)}</b>${st.first!=null&&st.first!==c?` · first try ${st.first}/10`:''}</p></div>${c<10?'<button class="btn" id="retry">Retry missed questions</button>':''}</div></div>`:''}
+ <div class="stack">${cards}</div>
+ ${!sub?`<div class="row"><button class="btn" id="dSubmit">Submit answers</button><span class="fb no" id="dMsg"></span></div>`:''}
+ ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
+function report(){const st=S.m6,res=st.res||[],c=res.filter(Boolean).length;const L=['','Beginning','Developing','Approaching','Proficient'][S.level];
+ return `Ionic Bonding Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nDetective challenge: ${c}/10 (${c*10}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/10`:''}\nMissed: ${res.map((r,i)=>r?null:i+1).filter(Boolean).join(', ')||'none'}\n\nCompounds built: ${BCFG.m4.targets().filter(t=>S.m4.done[tkey(t)]).map(t=>toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))).join(', ')||'none'}${S.mode===45?`\nPolyatomic: ${BCFG.mx.targets().filter(t=>S.mx.done[tkey(t)]).map(t=>toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))).join(', ')||'none'}`:''}`}
+function m6w(){const st=S.m6;
+ $$('[data-dq]').forEach(i=>{const h=()=>{st.a[i.dataset.dq]=i.type==='radio'?+i.value:i.value;save()};i.onchange=h;if(i.type!=='radio')i.oninput=h});
+ $$('[data-dh]').forEach(b=>b.onclick=()=>{st.hint[b.dataset.dh]=1;save();show('m6',true)});
+ const sb=$('#dSubmit');if(sb)sb.onclick=()=>{const miss=DQ.map((q,i)=>st.a[i]==null||st.a[i]===''?i+1:null).filter(Boolean);if(miss.length){$('#dMsg').textContent='Answer every challenge first (missing: '+miss.join(', ')+').';return}
+  st.res=DQ.map((q,i)=>dOK(i,st.a[i]));if(st.first==null)st.first=st.res.filter(Boolean).length;st.sub=true;save();show('m6',true)};
+ const rt=$('#retry');if(rt)rt.onclick=()=>{st.res.forEach((r,i)=>{if(!r)delete st.a[i]});st.sub=false;save();show('m6',true)};
+ const ni=$('#nameIn');if(ni)ni.oninput=()=>{S.name=ni.value;save();$('#report').value=report()};
+ const cp=$('#copyR');if(cp)cp.onclick=()=>{const tx=$('#report'),ok=()=>$('#copyMsg').textContent='Copied.',bad=()=>{tx.focus();tx.select();$('#copyMsg').textContent='Press Ctrl+C (⌘C) to copy.'};try{navigator.clipboard.writeText(tx.value).then(ok,bad)}catch(e){bad()}}}
+
+/* ---------- chrome ---------- */
+const MODS=[['m1','Valence electrons','5'],['m2','Form ions','7'],['m3','Electron transfer','8'],['m4','Build compounds','10'],['m5','Ionic properties','5'],['m6','Detective challenge','10'],['mx','Polyatomic ions','+5 optional']];
+const DONE={m1:m1Done,m2:m2Done,m3:m3Done,m4:()=>bDone('m4'),m5:m5Done,m6:()=>!!(S.m6.sub&&S.m6.res),mx:()=>bDone('mx')};
+const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,()=>builderW('m4','m4')],m5:[m5,m5w],m6:[m6,m6w],mx:[mx,()=>builderW('mx','mx')]};
+const visMods=()=>MODS.filter(m=>m[0]!=='mx'||S.mode===45);
+function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m],i)=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${k==='mx'?'Extension':'Module '+(i+1)} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${S.mode}-minute plan</span>`}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';try{speechSynthesis.cancel()}catch(e){}const y=scrollY;S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){T3=null;show(g.dataset.go);return}
+ const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
+ const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.tip').forEach(x=>x.remove())});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();T3=null;show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
+$('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
+if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
+$('#readBtn').onclick=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion();if(still()&&T3){finishTweens();if(T3.phase==='ions')T3.A=1;drawT3()}};
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
+let last=0;function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(S.view==='m3'&&!still())t3tick(dt);requestAnimationFrame(frame)}
+applyTheme();applyMotion();show(location.hash.slice(1)||S.view);requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
