@@ -1,4 +1,4 @@
-# Ionic Bonding Lab: Transfer Electrons, Form Ions, and Build Compounds
+# Ionic Bonding Lesson: Transfer Electrons, Form Ions, and Build Compounds
 
 An interactive 30–45 minute lab for 10th-grade New York State Regents Chemistry (NYSSLS HS-PS1-1, HS-PS1-2). Students do the work themselves: they move electrons, form ions, balance charges to build compounds, and test the properties of ionic substances. There is no slideshow.
 

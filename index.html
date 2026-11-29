@@ -6,13 +6,13 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Ionic Bonding Lab</title>
+<title>Ionic Bonding Lesson</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
 <style>
-/* Ionic Bonding Lab: module rail on top; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Ions: cation outline amber, anion outline violet, always with a + or − symbol. */
+/* Ionic Bonding Lesson: module rail on top; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Ions: cation outline amber, anion outline violet, always with a + or − symbol. */
 :root{
   color-scheme:dark;
   --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
@@ -248,7 +248,7 @@ body.still *{animation:none!important;transition:none!important}
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Ionic Bonding Lab</h1>
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Ionic Bonding Lesson</h1>
     <p class="sub">Transfer electrons, form ions, and build compounds.</p></div>
   <div class="tools">
     <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
@@ -657,7 +657,7 @@ function m6(){const st=S.m6,res=st.res,sub=st.sub;
  ${!sub?`<div class="row"><button class="btn" id="dSubmit">Submit answers</button><span class="fb no" id="dMsg"></span></div>`:''}
  ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
 function report(){const st=S.m6,res=st.res||[],c=res.filter(Boolean).length;const L=['','Beginning','Developing','Approaching','Proficient'][S.level];
- return `Ionic Bonding Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nDetective challenge: ${c}/10 (${c*10}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/10`:''}\nMissed: ${res.map((r,i)=>r?null:i+1).filter(Boolean).join(', ')||'none'}\n\nCompounds built: ${BCFG.m4.targets().filter(t=>S.m4.done[tkey(t)]).map(t=>toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))).join(', ')||'none'}${S.mode===45?`\nPolyatomic: ${BCFG.mx.targets().filter(t=>S.mx.done[tkey(t)]).map(t=>toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))).join(', ')||'none'}`:''}`}
+ return `Ionic Bonding Lesson: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nDetective challenge: ${c}/10 (${c*10}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/10`:''}\nMissed: ${res.map((r,i)=>r?null:i+1).filter(Boolean).join(', ')||'none'}\n\nCompounds built: ${BCFG.m4.targets().filter(t=>S.m4.done[tkey(t)]).map(t=>toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))).join(', ')||'none'}${S.mode===45?`\nPolyatomic: ${BCFG.mx.targets().filter(t=>S.mx.done[tkey(t)]).map(t=>toSub(formulaOf(t.c,t.a,...ratio(t.c,t.a)))).join(', ')||'none'}`:''}`}
 function m6w(){const st=S.m6;
  $$('[data-dq]').forEach(i=>{const h=()=>{st.a[i.dataset.dq]=i.type==='radio'?+i.value:i.value;save()};i.onchange=h;if(i.type!=='radio')i.oninput=h});
  $$('[data-dh]').forEach(b=>b.onclick=()=>{st.hint[b.dataset.dh]=1;save();show('m6',true)});
